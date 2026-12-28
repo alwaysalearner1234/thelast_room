@@ -49,32 +49,20 @@ You wake up inside a dimly lit locked study with no memory of how you arrived. E
 
 ## Screenshots
 
-> **Add your screenshots:** Save images inside `docs/media/` using the filenames below and uncomment the Markdown image tags to display them on GitHub.
-
-| Scene | Suggested Filename | What to Capture |
-| :--- | :--- | :--- |
-| **Title & Continue Screen** | `docs/media/01-title-screen.png` | Title overlay with *Continue Investigation* and *Start Fresh* |
-| **Observation Room 04** | `docs/media/02-room-scene.png` | Full single-screen view with flickering lamp, clock, pinboard & offline CRT |
-| **Brass Combination Lock** | `docs/media/03-desk-lock.png` | Zoomed 4-digit rotary desk drawer lock puzzle |
-| **ARCHIVIST-09 Interrogation** | `docs/media/04-terminal-ai.png` | Powered cyan CRT console with evidence buttons & rising trust meter |
-| **Case Notes & Inventory** | `docs/media/05-inventory-journal.png` | Expanded bottom *Case Notes* log with collected items |
-| **Truth Discovered Ending** | `docs/media/06-ending-screen.png` | Twist reveal summary screen with Time, Clues, Hints & AI Trust stats |
-
-```markdown
-<!-- Uncomment after placing your images in docs/media/ -->
-
-| Title Screen | Main Room |
+| Title Screen | Observation Room 04 |
 | :---: | :---: |
-| ![Title Screen](docs/media/01-title-screen.png) | ![Main Room](docs/media/02-room-scene.png) |
+| ![Title Screen](docs/media/01-title-screen.png) | ![Observation Room 04](docs/media/02-room-scene.png) |
+| *Title overlay with Start Fresh / Continue Investigation* | *Full single-screen room scene with offline CRT terminal* |
 
-| Combination Lock | ARCHIVIST-09 Terminal |
+| Brass Combination Lock | ARCHIVIST-09 Interrogation |
 | :---: | :---: |
-| ![Desk Lock](docs/media/03-desk-lock.png) | ![ARCHIVIST-09 Terminal](docs/media/04-terminal-ai.png) |
+| ![Locked Desk Drawer](docs/media/03-desk-lock.png) | ![ARCHIVIST-09 Terminal](docs/media/04-terminal-ai.png) |
+| *Zoomed 4-digit rotary desk drawer lock (`0417`)* | *Powered cyan CRT console revealing `STILLWATER` at 94% trust* |
 
-| Case Notes & Inventory | Ending Summary |
+| Case Notes & Inventory | Truth Discovered Ending |
 | :---: | :---: |
-| ![Inventory & Notes](docs/media/05-inventory-journal.png) | ![Truth Discovered](docs/media/06-ending-screen.png) |
-```
+| ![Case Notes & Inventory](docs/media/05-inventory-journal.png) | ![Truth Discovered Ending](docs/media/06-ending-screen.png) |
+| *Expanded Case Notes journal with all 6 clues & collected items* | *Twist ending summary screen with final run stats* |
 
 ---
 
@@ -179,7 +167,8 @@ Open `http://localhost:3000` in your browser.
 
 ## Roadmap
 
-- [ ] Add recorded walkthrough video & annotated screenshots in `docs/media/`
+- [x] Capture real screenshots in `docs/media/` and embed in README
+- [ ] Add recorded walkthrough video / GIF in `docs/media/`
 - [ ] Optional second ending path based on questioning tone before presenting evidence
 - [ ] Touch-gesture zoom enhancement for mobile devices
 - [ ] Multi-language narrative pack support for Local Engine mode

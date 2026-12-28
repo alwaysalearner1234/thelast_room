@@ -823,12 +823,12 @@ export function RoomScene({ state, highlightedHotspot, onInspect }: RoomScenePro
 
         {/* Room Sector Stencil subtle on back wall */}
         <text
-          x="160"
-          y="88"
-          fill="rgba(226,232,240,0.12)"
-          fontSize="12"
+          x="128"
+          y="96"
+          fill="rgba(226,232,240,0.16)"
+          fontSize="10"
           fontFamily="JetBrains Mono, monospace"
-          letterSpacing="0.16em"
+          letterSpacing="0.14em"
         >
           WARD IV · 04
         </text>

@@ -394,17 +394,17 @@ export default function App() {
           <h1 className="font-display text-base sm:text-lg font-semibold tracking-wide text-[#F1F5F9] whitespace-nowrap shrink-0">
             THE LAST ROOM
           </h1>
-          <div className="hidden md:flex items-center gap-2.5 text-xs text-[#94A3B8] whitespace-nowrap tabular-nums">
+          <div className="hidden md:flex items-center gap-3 text-xs text-[#94A3B8] whitespace-nowrap tabular-nums">
             <span className="text-[#475569]" aria-hidden="true">|</span>
-            <span>
-              Clues{' '}
+            <span className="inline-flex items-center gap-1.5">
+              <span>Clues</span>
               <strong className="font-mono text-[#FDE68A]">
                 {state.discoveredClues.length} / {TOTAL_CLUES}
               </strong>
             </span>
             <span className="text-[#475569]" aria-hidden="true">·</span>
-            <span>
-              AI{' '}
+            <span className="inline-flex items-center gap-1.5">
+              <span>AI</span>
               <strong className="font-mono text-[#38BDF8]">
                 {getToneLabel(state.aiTone)} ({state.aiTrustLevel}%)
               </strong>
