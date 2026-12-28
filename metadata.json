@@ -1,0 +1,6 @@
+{
+  "name": "THE LAST ROOM",
+  "description": "A moody single-screen noir mystery-escape game with interactive puzzles, a dual-mode AI interrogation terminal, and persistent Case Notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
