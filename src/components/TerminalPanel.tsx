@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  FileText,
-  KeyRound,
-  Send,
-  ShieldAlert,
-  Sparkles,
-  ZapOff,
-} from 'lucide-react';
-import {
   EVIDENCE_IDS,
   EVIDENCE_LABELS,
   getToneLabel,
@@ -23,6 +15,9 @@ interface TerminalPanelProps {
   onSendMessage: (text: string, presentingEvidence?: EvidenceId | null) => void;
   onOpenFuseBox: () => void;
   onOpenExitDoor: () => void;
+  onToggleJournal: () => void;
+  onOpenSettings: () => void;
+  onRequestHint: () => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }
 
@@ -30,8 +25,21 @@ const QUICK_PROMPTS = [
   'Where am I?',
   'Who am I?',
   'What happened at 04:17?',
-  'Give me the override code.',
+  'Override code?',
 ];
+
+const SHORT_EVIDENCE_TAGS: Record<EvidenceId, string> = {
+  clock_0417: 'EV:04:17',
+  torn_photo: 'EV:PHOTO',
+  subject_badge: 'EV:BADGE',
+  incident_log: 'EV:TAPE',
+};
+
+function asciiBar(percent: number, width = 12): string {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const filled = Math.round((clamped / 100) * width);
+  return '█'.repeat(filled) + '░'.repeat(Math.max(0, width - filled));
+}
 
 export function TerminalPanel({
   state,
@@ -41,9 +49,13 @@ export function TerminalPanel({
   onSendMessage,
   onOpenFuseBox,
   onOpenExitDoor,
+  onToggleJournal,
+  onOpenSettings,
+  onRequestHint,
   inputRef,
 }: TerminalPanelProps) {
   const [draft, setDraft] = useState('');
+  const [activeTab, setActiveTab] = useState<'channel' | 'status'>('channel');
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const powered = isTerminalPowered(state);
   const unlocked = isAiUnlocked(state);
@@ -53,254 +65,354 @@ export function TerminalPanel({
   );
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [state.chatHistory.length, isThinking]);
+    if (activeTab === 'channel') {
+      scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [state.chatHistory.length, isThinking, activeTab]);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = draft.trim();
     if (!cleaned || isThinking || !powered) return;
     setDraft('');
+    setActiveTab('channel');
     onSendMessage(cleaned, null);
   }
 
   return (
     <aside
-      className="relative flex h-full w-full flex-col overflow-hidden bg-[#10151F] border-l border-[#E2E8F0]/10"
-      aria-label="ARCHIVIST-09 Terminal Console"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-[#0B120C] p-2.5 sm:p-3 border-t lg:border-t-0 lg:border-l border-[#2B362C]"
+      aria-label="ARCHIVIST-09 CRT Terminal Console"
     >
-      {/* Subtle CRT scanline sheen */}
-      <div className="crt-scanlines pointer-events-none absolute inset-0 opacity-35" />
-
-      {/* Console Header */}
-      <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-[#E2E8F0]/10 bg-[#141923]/90">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="font-mono text-sm font-semibold tracking-wider text-[#38BDF8] truncate">
-              ARCHIVIST-09
-            </h2>
-            <span className="text-[#475569]" aria-hidden="true">·</span>
-            <span className="text-xs text-[#94A3B8] whitespace-nowrap">
-              {powered ? getToneLabel(state.aiTone) : 'Offline'}
-            </span>
-          </div>
-          <p className="text-[11px] text-[#64748B] truncate mt-0.5">
-            {powered
-              ? state.settings.dialogueMode === 'live' && liveAiAvailable
-                ? 'Live Dialogue Engine · Room 04 Link'
-                : 'Local Narrative Engine · Room 04 Link'
-              : 'Awaiting 10A mains power restore'}
-          </p>
-        </div>
-
-        <div className="shrink-0 text-right font-mono tabular-nums">
-          <div className="text-[11px] text-[#94A3B8]">
-            Trust {state.aiTrustLevel}%
-          </div>
-          <div className="mt-1 h-1.5 w-20 rounded-full bg-[#0B0E14] overflow-hidden">
-            <div
-              className={`h-full transition-all duration-500 ${
-                unlocked ? 'bg-[#38BDF8]' : 'bg-[#F59E0B]'
-              }`}
-              style={{ width: `${Math.min(100, Math.max(4, state.aiTrustLevel))}%` }}
-            />
-          </div>
-        </div>
+      {/* Subtle institutional outer housing markings */}
+      <div className="mb-1.5 flex items-center justify-between px-0.5 text-[9.5px] font-mono tracking-[0.14em] text-[#6E7B6F]">
+        <span>PRINT-II // CRT-09</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className={`h-1.5 w-1.5 ${
+              powered ? 'bg-[#78A87E]' : 'bg-[#B23E35] animate-rec'
+            }`}
+          />
+          <span>{powered ? 'PWR ON' : 'NO SYNC'}</span>
+        </span>
       </div>
 
-      {/* Offline Standby View */}
-      {!powered ? (
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#1A2130] text-[#F59E0B] border border-[#F59E0B]/25">
-            <ZapOff className="h-5 w-5" />
+      {/* Inner curved/double-bordered phosphor CRT window — hkIRC24 inspired */}
+      <div className="crt-window relative flex flex-1 min-h-0 flex-col overflow-hidden">
+        {/* Scanlines + grain inside glass */}
+        <div className="crt-scanlines pointer-events-none absolute inset-0 z-20 opacity-32" />
+        <div className="analog-grain pointer-events-none absolute inset-0 z-20" />
+
+        {/* Retro Title Bar */}
+        <div className="relative z-10 flex items-center justify-between border-b border-[#C89B54]/60 bg-[#0A0C08] px-2.5 py-1">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-block h-2.5 w-3 border border-[#E2B874] bg-[#C89B54]/20 shrink-0" aria-hidden="true" />
+            <span className="font-mono text-[11.5px] font-semibold tracking-wider phosphor-amber truncate">
+              ARCHIVIST-09
+            </span>
           </div>
-          <h3 className="font-display text-xl text-[#E2E8F0]">No Signal</h3>
-          <p className="mt-2 max-w-[26ch] text-sm leading-relaxed text-[#94A3B8]">
-            The observation terminal lost mains power. Search the room for a spare 10A glass fuse and install it in the Junction Box.
-          </p>
+          <div className="flex items-center gap-1 shrink-0 font-mono text-[10px] leading-none text-[#E2B874]">
+            <span className="flex h-4 w-4 items-center justify-center border border-[#C89B54]/70" aria-hidden="true">_</span>
+            <span className="flex h-4 w-4 items-center justify-center border border-[#C89B54]/70" aria-hidden="true">□</span>
+            <span className="flex h-4 w-4 items-center justify-center border border-[#C89B54]/70" aria-hidden="true">×</span>
+          </div>
+        </div>
+
+        {/* Classic Menu Bar */}
+        <div className="relative z-10 flex items-center gap-3 border-b border-[#C89B54]/50 bg-[#070906] px-2.5 py-1 text-[10.5px] font-mono text-[#D9B675]">
           <button
             type="button"
-            onClick={onOpenFuseBox}
-            className="mt-5 rounded-md bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#0B0E14] hover:bg-[#FBBF24] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10151F] whitespace-nowrap"
+            onClick={onOpenSettings}
+            className="hover:bg-[#C89B54] hover:text-[#060906] px-1 transition-colors whitespace-nowrap"
           >
-            Inspect Junction Box
+            Config
+          </button>
+          <button
+            type="button"
+            onClick={onToggleJournal}
+            className="hover:bg-[#C89B54] hover:text-[#060906] px-1 transition-colors whitespace-nowrap"
+          >
+            Logs
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab((t) => (t === 'status' ? 'channel' : 'status'))}
+            className="hover:bg-[#C89B54] hover:text-[#060906] px-1 transition-colors whitespace-nowrap"
+          >
+            Signal
+          </button>
+          <button
+            type="button"
+            onClick={onRequestHint}
+            className="hover:bg-[#C89B54] hover:text-[#060906] px-1 transition-colors whitespace-nowrap"
+          >
+            Help
           </button>
         </div>
-      ) : (
-        <div
-          className={`relative z-10 flex flex-1 flex-col min-h-0 ${
-            justPoweredOn ? 'animate-crt-boot' : ''
-          }`}
-        >
-          {/* Transcript Feed */}
-          <div className="noir-scroll flex-1 overflow-y-auto px-4 py-4 space-y-3.5">
-            {state.chatHistory.map((msg) => {
-              if (msg.role === 'system') {
+
+        {/* Channel Tab Strip */}
+        <div className="relative z-10 flex items-end gap-1.5 border-b border-[#C89B54]/55 bg-[#060805] px-2 pt-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('status')}
+            className={`border-x border-t px-2.5 py-1 text-[10.5px] font-mono transition-colors whitespace-nowrap ${
+              activeTab === 'status'
+                ? 'border-[#E2B874] bg-[#16130C] text-[#F0CFA0] font-semibold'
+                : 'border-[#C89B54]/45 bg-[#080A07] text-[#9E8758] hover:text-[#E2B874]'
+            }`}
+          >
+            Status
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('channel')}
+            className={`border-x border-t px-2.5 py-1 text-[10.5px] font-mono transition-colors whitespace-nowrap ${
+              activeTab === 'channel'
+                ? 'border-[#E2B874] bg-[#16130C] text-[#F0CFA0] font-semibold'
+                : 'border-[#C89B54]/45 bg-[#080A07] text-[#9E8758] hover:text-[#E2B874]'
+            }`}
+          >
+            #room04
+          </button>
+          <div className="ml-auto pb-1 pr-1 font-mono text-[10px] tabular-nums text-[#8CBC91]">
+            {powered ? `TRUST ${state.aiTrustLevel}%` : 'OFFLINE'}
+          </div>
+        </div>
+
+        {/* Unpowered Standby CRT View */}
+        {!powered ? (
+          <div className="relative z-10 flex flex-1 flex-col items-center justify-center bg-[#050705] px-5 text-center">
+            <div className="w-full max-w-[280px] border border-[#C89B54]/45 bg-[#0A0C08] p-5">
+              <div className="font-mono text-[10px] tracking-[0.2em] text-[#B23E35]">
+                ERR_NO_CARRIER
+              </div>
+              <h3 className="mt-2 font-display text-2xl font-semibold tracking-wide phosphor-amber uppercase">
+                Signal Lost
+              </h3>
+              <p className="mt-2.5 font-mono text-[11.5px] leading-relaxed text-[#A89E89]">
+                Terminal CRT-09 has no mains power. Locate a 10A glass fuse inside the room and install it in the wall Junction Box.
+              </p>
+              <button
+                type="button"
+                onClick={onOpenFuseBox}
+                className="mt-4 w-full border border-[#E2B874] bg-[#C89B54] px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#060906] hover:bg-[#E2B874] transition-colors"
+              >
+                Inspect Junction Box
+              </button>
+            </div>
+          </div>
+        ) : activeTab === 'status' ? (
+          /* Authentic ASCII System Diagnostics / Signal Log View */
+          <div className="relative z-10 flex-1 overflow-y-auto noir-scroll bg-[#050705] p-3.5 font-mono text-[11.5px] leading-relaxed text-[#D8B97F] space-y-3">
+            <div className="border border-[#C89B54]/45 p-2.5 bg-[#0A0C08]">
+              <div className="text-[#8CBC91] font-semibold">NODE: ARCHIVIST-09 // WING IV</div>
+              <div className="mt-1 text-[#A89C81]">
+                MODE : {state.settings.dialogueMode === 'live' && liveAiAvailable ? 'LIVE_LINK' : 'LOCAL_ARCHIVE'}
+              </div>
+              <div className="text-[#A89C81]">
+                TONE : {getToneLabel(state.aiTone).toUpperCase()}
+              </div>
+              <div className="text-[#E2B874] tabular-nums">
+                TRUST: [{asciiBar(state.aiTrustLevel)}] {state.aiTrustLevel}%
+              </div>
+              <div className="text-[#A89C81]">
+                SEAL : {unlocked ? 'OVERRIDE_DISCLOSED' : 'ACTIVE_CONTAINMENT'}
+              </div>
+            </div>
+
+            <div className="border border-[#C89B54]/45 p-2.5 bg-[#0A0C08] space-y-1">
+              <div className="text-[#E2B874] font-semibold mb-1.5">EVIDENCE VERIFICATION LOG</div>
+              {EVIDENCE_IDS.map((evId) => {
+                const found = state.discoveredClues.includes(evId);
+                const shown = state.evidencePresented.includes(evId);
+                return (
+                  <div key={evId} className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className={found ? 'text-[#D4CFC0]' : 'text-[#5A5F55]'}>
+                      {found ? EVIDENCE_LABELS[evId] : '???????? [UNLOCATED]'}
+                    </span>
+                    <span
+                      className={
+                        shown
+                          ? 'text-[#8CBC91]'
+                          : found
+                          ? 'text-[#E2B874]'
+                          : 'text-[#5A5F55]'
+                      }
+                    >
+                      {shown ? '[VERIFIED]' : found ? '[READY]' : '[---]'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="border border-[#B23E35]/55 p-2.5 bg-[#120A09] text-[11px] text-[#D18B83]">
+              DIRECTIVE: Do not disengage Room 04 lock until occupant submits at least 3 verified artifacts.
+            </div>
+          </div>
+        ) : (
+          /* Live Retro IRC Interrogation View */
+          <div
+            className={`relative z-10 flex flex-1 flex-col min-h-0 bg-[#050705] ${
+              justPoweredOn ? 'animate-crt-boot' : ''
+            }`}
+          >
+            {/* Channel sub-bar */}
+            <div className="flex items-center justify-between border-b border-[#C89B54]/40 bg-[#090B07] px-2.5 py-1 font-mono text-[10.5px] text-[#D9B675]">
+              <span>#room04 // {getToneLabel(state.aiTone).toUpperCase()}</span>
+              <span className="text-[#7C857B] tabular-nums">
+                {state.evidencePresented.length}/3 EV
+              </span>
+            </div>
+
+            {/* Raw IRC-style Transcript Feed */}
+            <div className="noir-scroll flex-1 overflow-y-auto px-2.5 py-2.5 space-y-2.5 font-mono text-[12px] leading-relaxed">
+              {state.chatHistory.map((msg) => {
+                if (msg.role === 'system') {
+                  return (
+                    <div
+                      key={msg.id}
+                      className="border-y border-[#C89B54]/25 py-1 text-center text-[10px] tracking-[0.1em] text-[#8CBC91]"
+                    >
+                      *** {msg.text} ***
+                    </div>
+                  );
+                }
+
+                const isAi = msg.role === 'ai';
                 return (
                   <div
                     key={msg.id}
-                    className="py-1 text-center font-mono text-[10.5px] tracking-wider text-[#64748B]"
-                  >
-                    {msg.text}
-                  </div>
-                );
-              }
-
-              const isAi = msg.role === 'ai';
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${isAi ? 'items-start' : 'items-end'}`}
-                >
-                  <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-mono text-[#64748B]">
-                    <span>{isAi ? 'ARCHIVIST-09' : 'YOU'}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{msg.timestamp}</span>
-                    {msg.evidenceId && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-[#F59E0B]">Evidence</span>
-                      </>
-                    )}
-                  </div>
-                  <div
-                    className={`max-w-[92%] rounded-lg px-3.5 py-2.5 text-[13px] leading-relaxed ${
-                      isAi
-                        ? 'bg-[#141D2B] text-[#E2E8F0] border border-[#38BDF8]/20'
-                        : 'bg-[#1D2534] text-[#F1F5F9] border border-[#E2E8F0]/10'
+                    className={`border-b border-[#C89B54]/14 pb-2 ${
+                      isAi ? 'text-[#E5C890]' : 'text-[#A9C7AD]'
                     }`}
                   >
-                    {msg.text}
+                    <div className="flex items-center gap-1.5 text-[10.5px]">
+                      <span className={isAi ? 'font-semibold phosphor-amber' : 'font-semibold phosphor-green'}>
+                        {isAi ? 'ARCHIVIST-09:' : 'SUBJECT-04:'}
+                      </span>
+                      <span className="text-[#6B6656] tabular-nums">[{msg.timestamp}]</span>
+                      {msg.evidenceId && (
+                        <span className="text-[#C44A40] font-semibold">
+                          [{SHORT_EVIDENCE_TAGS[msg.evidenceId]}]
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 pl-1 whitespace-pre-wrap break-words text-[12px] leading-[1.48]">
+                      {msg.text}
+                    </p>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
 
-            {isThinking && (
-              <div className="flex flex-col items-start">
-                <div className="mb-1 text-[10.5px] font-mono text-[#64748B]">
-                  ARCHIVIST-09 · Processing
+              {isThinking && (
+                <div className="font-mono text-[11px] phosphor-amber animate-pulse">
+                  ARCHIVIST-09: querying magnetic tape index_
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-[#141D2B] px-3.5 py-3 border border-[#38BDF8]/20">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-bounce [animation-delay:-0.2s]" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-bounce [animation-delay:-0.1s]" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-bounce" />
-                </div>
-              </div>
-            )}
-            <div ref={scrollEndRef} />
-          </div>
+              )}
+              <div ref={scrollEndRef} />
+            </div>
 
-          {/* Passphrase Unlocked Banner */}
-          {unlocked && (
-            <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-md bg-[#0C2636] px-3 py-2 border border-[#38BDF8]/35">
-              <div className="flex items-center gap-2 min-w-0">
-                <KeyRound className="h-4 w-4 shrink-0 text-[#38BDF8]" />
-                <div className="min-w-0">
-                  <div className="text-[11px] text-[#BAE6FD] truncate">
-                    Passphrase acquired
+            {/* Override Passphrase Disclosed Alert Bar */}
+            {unlocked && (
+              <div className="flex items-center justify-between gap-2 border-y border-[#78A87E]/65 bg-[#0D1A10] px-2.5 py-2">
+                <div className="min-w-0 font-mono">
+                  <div className="text-[10px] tracking-wider text-[#8CBC91]">
+                    OVERRIDE DISCLOSED
                   </div>
-                  <div className="font-mono text-xs font-semibold tracking-widest text-[#E0F2FE]">
+                  <div className="text-xs font-semibold tracking-[0.22em] text-[#E6F2E7]">
                     STILLWATER
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={onOpenExitDoor}
+                  className="shrink-0 border border-[#8CBC91] bg-[#78A87E] px-2.5 py-1.5 font-mono text-[10.5px] font-semibold uppercase text-[#060906] hover:bg-[#9CC9A1] transition-colors whitespace-nowrap"
+                >
+                  Open Door
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onOpenExitDoor}
-                className="shrink-0 rounded bg-[#38BDF8] px-2.5 py-1.5 text-[11px] font-semibold text-[#0B0E14] hover:bg-[#7DD3FC] transition-colors whitespace-nowrap"
-              >
-                Open Door
-              </button>
+            )}
+
+            {/* Present Evidence Buttons */}
+            {discoveredEvidence.length > 0 && (
+              <div className="border-t border-[#C89B54]/45 bg-[#080A07] px-2.5 py-2">
+                <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] text-[#B89D6A]">
+                  <span>SCAN EVIDENCE</span>
+                  <span className="tabular-nums text-[#8CBC91]">
+                    {state.evidencePresented.length}/3 LOGGED
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {discoveredEvidence.map((evId) => {
+                    const presented = state.evidencePresented.includes(evId);
+                    return (
+                      <button
+                        key={evId}
+                        type="button"
+                        disabled={isThinking}
+                        onClick={() =>
+                          onSendMessage(
+                            `I am presenting this evidence: ${EVIDENCE_LABELS[evId]}. Explain why this room was sealed.`,
+                            evId,
+                          )
+                        }
+                        className={`border px-2 py-1 font-mono text-[10.5px] text-center transition-colors whitespace-nowrap disabled:opacity-45 ${
+                          presented
+                            ? 'border-[#78A87E]/55 bg-[#0F1A11] text-[#8CBC91]'
+                            : 'border-[#C89B54]/75 bg-[#16120B] text-[#E8C88A] hover:bg-[#C89B54] hover:text-[#060906]'
+                        }`}
+                      >
+                        [{SHORT_EVIDENCE_TAGS[evId]}] {presented ? 'OK' : 'SEND'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Quick Prompt Strip */}
+            <div className="flex items-center gap-1 overflow-x-auto noir-scroll border-t border-[#C89B54]/30 bg-[#060805] px-2 py-1.5">
+              {QUICK_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  disabled={isThinking}
+                  onClick={() => onSendMessage(prompt, null)}
+                  className="shrink-0 border border-[#C89B54]/35 bg-[#0B0D09] px-2 py-0.5 font-mono text-[10px] text-[#B9A47C] hover:border-[#E2B874] hover:text-[#F0D5A5] transition-colors whitespace-nowrap disabled:opacity-45"
+                >
+                  {prompt}
+                </button>
+              ))}
             </div>
-          )}
 
-          {/* Present Evidence Controls */}
-          {discoveredEvidence.length > 0 && (
-            <div className="px-3 pb-2 pt-2 border-t border-[#E2E8F0]/10 bg-[#0D121B]/75">
-              <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#94A3B8]">
-                <span className="flex items-center gap-1.5">
-                  <ShieldAlert className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  Present Evidence
-                </span>
-                <span className="font-mono tabular-nums text-[10.5px] text-[#64748B]">
-                  {state.evidencePresented.length}/3 verified
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {discoveredEvidence.map((evId) => {
-                  const presented = state.evidencePresented.includes(evId);
-                  return (
-                    <button
-                      key={evId}
-                      type="button"
-                      disabled={isThinking}
-                      onClick={() =>
-                        onSendMessage(
-                          `I am presenting this evidence: ${EVIDENCE_LABELS[evId]}. Explain why this room was sealed.`,
-                          evId,
-                        )
-                      }
-                      className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
-                        presented
-                          ? 'bg-[#162331] text-[#7DD3FC] border border-[#38BDF8]/30'
-                          : 'bg-[#221A10] text-[#FDE68A] border border-[#F59E0B]/40 hover:bg-[#2F2314]'
-                      } disabled:opacity-50`}
-                    >
-                      <FileText className="h-3 w-3 shrink-0" />
-                      <span>{EVIDENCE_LABELS[evId]}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Quick Prompt Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto noir-scroll px-3 py-2 border-t border-[#E2E8F0]/10 bg-[#0D121B]/55">
-            {QUICK_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                disabled={isThinking}
-                onClick={() => onSendMessage(prompt, null)}
-                className="shrink-0 rounded px-2.5 py-1 text-[11px] text-[#CBD5E1] bg-[#161D2A] border border-[#E2E8F0]/10 hover:border-[#38BDF8]/40 hover:text-[#E0F2FE] transition-colors whitespace-nowrap disabled:opacity-50"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
-          {/* Input Bar */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex items-center gap-2 px-3 py-2.5 border-t border-[#E2E8F0]/10 bg-[#141923]"
-          >
-            <input
-              ref={inputRef}
-              type="text"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              disabled={isThinking}
-              placeholder="Question ARCHIVIST-09..."
-              aria-label="Message ARCHIVIST-09"
-              className="min-w-0 flex-1 rounded-md bg-[#0B0E14] px-3 py-2 text-xs text-[#E2E8F0] placeholder:text-[#64748B] border border-[#E2E8F0]/12 focus:border-[#38BDF8]/60 focus:outline-none font-mono"
-            />
-            <button
-              type="submit"
-              disabled={!draft.trim() || isThinking}
-              aria-label="Send message"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#38BDF8] text-[#0B0E14] hover:bg-[#7DD3FC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            {/* Raw Input Line + Chunky SEND button (hkIRC24 inspired!) */}
+            <form
+              onSubmit={handleSubmit}
+              className="flex items-stretch gap-1.5 border-t border-[#C89B54]/55 bg-[#070906] p-2"
             >
-              {isThinking ? (
-                <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-              ) : (
-                <Send className="h-3.5 w-3.5" />
-              )}
-            </button>
-          </form>
-        </div>
-      )}
+              <input
+                ref={inputRef}
+                type="text"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                disabled={isThinking}
+                placeholder="Type query..."
+                aria-label="Message ARCHIVIST-09"
+                className="min-w-0 flex-1 border border-[#C89B54]/50 bg-[#040604] px-2.5 py-1.5 font-mono text-[12px] text-[#EED5A3] placeholder:text-[#5F5847] focus:border-[#E2B874] focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!draft.trim() || isThinking}
+                aria-label="Send message"
+                className="shrink-0 border border-[#C89B54] bg-[#16130C] px-3.5 py-1.5 font-mono text-[11.5px] font-semibold tracking-wider text-[#E2B874] hover:bg-[#C89B54] hover:text-[#060906] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+              >
+                SEND
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
     </aside>
   );
 }

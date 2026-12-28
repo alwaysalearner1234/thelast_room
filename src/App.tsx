@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  HelpCircle,
-  RotateCcw,
-  SlidersHorizontal,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { queryArchivist } from './game/ai';
 import { noirAudio } from './game/audio';
 import { getContextualHint, isTerminalPowered } from './game/puzzles';
@@ -45,7 +39,7 @@ interface ToastMessage {
 export default function App() {
   const [savedSnapshot] = useState<GameState | null>(() => loadSavedGameState());
   const [state, setState] = useState<GameState>(() =>
-    savedSnapshot ? savedSnapshot : createFreshGameState(),
+    savedSnapshot ? savedSnapshot : { ...createFreshGameState(), phase: 'TITLE_MENU' },
   );
   const [modalTarget, setModalTarget] = useState<ModalTarget>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -387,44 +381,46 @@ export default function App() {
   const hasSave = hasMeaningfulProgress(savedSnapshot);
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#0B0E14] text-[#E2E8F0]">
-      {/* Top HUD Bar */}
-      <header className="relative z-20 flex shrink-0 items-center justify-between gap-4 px-4 sm:px-5 py-2.5 border-b border-[#E2E8F0]/10 bg-[#141923]">
-        <div className="flex items-center gap-4 min-w-0">
-          <h1 className="font-display text-base sm:text-lg font-semibold tracking-wide text-[#F1F5F9] whitespace-nowrap shrink-0">
-            THE LAST ROOM
-          </h1>
-          <div className="hidden md:flex items-center gap-3 text-xs text-[#94A3B8] whitespace-nowrap tabular-nums">
-            <span className="text-[#475569]" aria-hidden="true">|</span>
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#040605] text-[#D4CFC0]">
+      {/* Institutional Surveillance Top HUD Bar */}
+      <header className="relative z-20 flex shrink-0 items-center justify-between gap-3 px-3 sm:px-4 py-2 border-b border-[#2B362C] bg-[#090D0A]">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="h-2 w-2 rounded-full bg-[#B23E35] animate-rec" aria-hidden="true" />
+            <h1 className="font-display text-lg sm:text-xl font-bold tracking-[0.08em] text-[#E6DFCA] uppercase whitespace-nowrap">
+              THE LAST ROOM
+            </h1>
+          </div>
+          <div className="hidden md:flex items-center gap-3 font-mono text-[11px] text-[#8E968D] whitespace-nowrap tabular-nums">
+            <span className="text-[#3C463D]" aria-hidden="true">|</span>
             <span className="inline-flex items-center gap-1.5">
-              <span>Clues</span>
-              <strong className="font-mono text-[#FDE68A]">
-                {state.discoveredClues.length} / {TOTAL_CLUES}
+              <span>CLUES</span>
+              <strong className="phosphor-amber">
+                {state.discoveredClues.length}/{TOTAL_CLUES}
               </strong>
             </span>
-            <span className="text-[#475569]" aria-hidden="true">·</span>
+            <span className="text-[#3C463D]" aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
               <span>AI</span>
-              <strong className="font-mono text-[#38BDF8]">
-                {getToneLabel(state.aiTone)} ({state.aiTrustLevel}%)
+              <strong className="phosphor-green">
+                {getToneLabel(state.aiTone).toUpperCase()} ({state.aiTrustLevel}%)
               </strong>
             </span>
-            <span className="text-[#475569]" aria-hidden="true">·</span>
-            <span className="font-mono text-[#CBD5E1]">
+            <span className="text-[#3C463D]" aria-hidden="true">·</span>
+            <span className="text-[#C8C2AE]">
               {formatTimeStamp(state.elapsedSeconds)}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 font-mono">
           <button
             type="button"
             onClick={handleRequestHint}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#0B0E14] px-2.5 py-1.5 text-xs font-medium text-[#FDE68A] border border-[#E2E8F0]/12 hover:border-[#F59E0B]/45 transition-colors whitespace-nowrap"
+            className="border border-[#C89B54]/60 bg-[#0F120C] px-2.5 py-1 text-[10.5px] uppercase tracking-wider text-[#E2B874] hover:bg-[#C89B54] hover:text-[#060906] transition-colors whitespace-nowrap"
             title="Show next contextual hint"
           >
-            <HelpCircle className="h-3.5 w-3.5 text-[#F59E0B]" />
-            <span className="hidden sm:inline">Hint</span>
+            Hint
           </button>
 
           <button
@@ -434,12 +430,12 @@ export default function App() {
             }
             aria-label={state.settings.soundEnabled ? 'Mute sound' : 'Enable sound'}
             title={state.settings.soundEnabled ? 'Mute audio' : 'Unmute audio'}
-            className="inline-flex items-center justify-center rounded-md bg-[#0B0E14] p-1.5 text-[#CBD5E1] border border-[#E2E8F0]/12 hover:border-[#E2E8F0]/30 transition-colors"
+            className="inline-flex items-center justify-center border border-[#3A453B] bg-[#0D130F] p-1 text-[#C8C2AE] hover:border-[#C89B54]/65 transition-colors"
           >
             {state.settings.soundEnabled ? (
-              <Volume2 className="h-4 w-4 text-[#F59E0B]" />
+              <Volume2 className="h-3.5 w-3.5 text-[#E2B874]" />
             ) : (
-              <VolumeX className="h-4 w-4 text-[#64748B]" />
+              <VolumeX className="h-3.5 w-3.5 text-[#667067]" />
             )}
           </button>
 
@@ -448,10 +444,9 @@ export default function App() {
             onClick={() => setSettingsOpen(true)}
             aria-label="Open settings"
             title="Settings"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#0B0E14] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] border border-[#E2E8F0]/12 hover:border-[#38BDF8]/45 transition-colors whitespace-nowrap"
+            className="border border-[#3A453B] bg-[#0D130F] px-2.5 py-1 text-[10.5px] uppercase tracking-wider text-[#CFCAC0] hover:border-[#C89B54]/65 hover:text-[#E2B874] transition-colors whitespace-nowrap"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Settings</span>
+            Settings
           </button>
 
           <button
@@ -459,18 +454,17 @@ export default function App() {
             onClick={handleStartFresh}
             aria-label="Start new game"
             title="New Game"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#0B0E14] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] border border-[#E2E8F0]/12 hover:border-[#E2E8F0]/30 transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex border border-[#3A453B] bg-[#0D130F] px-2.5 py-1 text-[10.5px] uppercase tracking-wider text-[#A9B1A8] hover:border-[#B23E35] hover:text-[#E28F88] transition-colors whitespace-nowrap"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Reset</span>
+            Reset
           </button>
         </div>
       </header>
 
-      {/* Main Split Stage (~65% Room Viewport / ~35% AI Terminal Panel) */}
+      {/* Main Split Stage (~65% Room CCTV Feed / ~35% CRT Terminal) */}
       <main className="relative flex flex-1 min-h-0 flex-col lg:flex-row overflow-hidden">
         <section
-          className="relative flex-1 lg:w-[65%] min-h-[300px] lg:min-h-0"
+          className="relative flex-1 lg:w-[65%] min-h-[290px] lg:min-h-0"
           aria-label="Observation Room Scene"
         >
           <RoomScene
@@ -480,28 +474,30 @@ export default function App() {
           />
 
           {/* Compact mobile clue counter */}
-          <div className="md:hidden pointer-events-none absolute top-3 left-3 flex items-center gap-2 rounded bg-[#141923]/90 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#E2E8F0] border border-[#E2E8F0]/10">
-            <span className="text-[#FDE68A]">
+          <div className="md:hidden pointer-events-none absolute top-9 left-3 flex items-center gap-2 border border-[#C89B54]/45 bg-[#060906]/90 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[#D4CFC0]">
+            <span className="phosphor-amber">
               {state.discoveredClues.length}/{TOTAL_CLUES}
             </span>
-            <span className="text-[#475569]">·</span>
+            <span className="text-[#4F574F]">|</span>
             <span>{formatTimeStamp(state.elapsedSeconds)}</span>
           </div>
 
-          {/* Clue / Hint Notification Toast */}
+          {/* Analog CRT System Alert Toast */}
           {toast && (
             <div
               key={toast.id}
               role="status"
-              className={`animate-modal-settle absolute top-4 left-1/2 -translate-x-1/2 z-30 max-w-md rounded-lg px-4 py-2.5 shadow-xl border backdrop-blur-sm ${
+              className={`animate-modal-settle absolute top-9 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md border px-3.5 py-2.5 font-mono shadow-2xl ${
                 toast.tone === 'cyan'
-                  ? 'bg-[#0C2130]/95 border-[#38BDF8]/40 text-[#E0F2FE]'
-                  : 'bg-[#1D1811]/95 border-[#F59E0B]/45 text-[#FEF3C7]'
+                  ? 'border-[#8CBC91]/80 bg-[#08120B]/95 text-[#D8EBD9]'
+                  : 'border-[#C89B54]/85 bg-[#120F09]/95 text-[#F0D9AD]'
               }`}
             >
-              <div className="text-xs font-semibold">{toast.title}</div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider">
+                [{toast.tone === 'cyan' ? 'LOG' : 'ALERT'}] {toast.title}
+              </div>
               {toast.body && (
-                <div className="mt-0.5 text-[11.5px] leading-snug text-[#CBD5E1]">
+                <div className="mt-0.5 text-[11px] leading-snug text-[#B8B4A6]">
                   {toast.body}
                 </div>
               )}
@@ -509,7 +505,7 @@ export default function App() {
           )}
         </section>
 
-        <section className="h-[42vh] lg:h-full lg:w-[35%] lg:max-w-[460px] lg:min-w-[320px] shrink-0">
+        <section className="h-[44vh] lg:h-full lg:w-[35%] lg:max-w-[460px] lg:min-w-[320px] shrink-0">
           <TerminalPanel
             state={state}
             isThinking={isThinking}
@@ -518,6 +514,12 @@ export default function App() {
             onSendMessage={handleSendMessage}
             onOpenFuseBox={() => setModalTarget({ type: 'hotspot', id: 'fusebox' })}
             onOpenExitDoor={() => setModalTarget({ type: 'hotspot', id: 'exit_door' })}
+            onToggleJournal={() => {
+              noirAudio.playClick();
+              setJournalOpen((v) => !v);
+            }}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onRequestHint={handleRequestHint}
             inputRef={chatInputRef}
           />
         </section>
