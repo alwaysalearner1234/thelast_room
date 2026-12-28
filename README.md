@@ -4,12 +4,12 @@
 
 *A small mystery. A forgotten room. A secret waiting to be discovered.*
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-F59E0B?style=for-the-badge)](https://ais-pre-w5xy5fhgvumj72r5mglxav-178208708753.asia-east1.run.app)
-[![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8?style=for-the-badge)](LICENSE)
-[![Built with React](https://img.shields.io/badge/React-19-141923?style=for-the-badge&logo=react&logoColor=38BDF8)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-141923?style=for-the-badge&logo=typescript&logoColor=38BDF8)](https://www.typescriptlang.org)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-C89B54?style=for-the-badge)](https://thelastroom-five.vercel.app/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-78A87E?style=for-the-badge)](LICENSE)
+[![Built with React](https://img.shields.io/badge/React-19-090E0B?style=for-the-badge&logo=react&logoColor=E2B874)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-090E0B?style=for-the-badge&logo=typescript&logoColor=8CBC91)](https://www.typescriptlang.org)
 
-**[Play Live Demo](https://ais-pre-w5xy5fhgvumj72r5mglxav-178208708753.asia-east1.run.app)** · **[Gameplay Video](#-live-gameplay-video)** · **[Screenshots](#-screenshots)** · **[Run Locally](#-running-locally)** · **[Contributing](#-contributing)**
+**[Play Live Demo](https://thelastroom-five.vercel.app/)** · **[Gameplay Video](#-live-gameplay-video)** · **[Screenshots](#-screenshots)** · **[Run Locally](#-running-locally)** · **[Contributing](#-contributing)**
 
 </div>
 
@@ -27,8 +27,8 @@ You wake up inside a dimly lit locked study with no memory of how you arrived. E
 
 | Link | Description |
 | :--- | :--- |
-| **[Play the Live App](https://ais-pre-w5xy5fhgvumj72r5mglxav-178208708753.asia-east1.run.app)** | Instant browser playable build (no install required) |
-| **`<!-- Replace with your GitHub Pages / Vercel / Netlify URL if self-hosted -->`** | Optional mirror / custom domain |
+| **[Play on Vercel (Live Demo)](https://thelastroom-five.vercel.app/)** | Instant browser playable build (no install required) |
+| **[AI Studio Mirror](https://ais-pre-w5xy5fhgvumj72r5mglxav-178208708753.asia-east1.run.app)** | Full-stack build with server-side Live AI enabled |
 
 ---
 
@@ -57,19 +57,19 @@ You wake up inside a dimly lit locked study with no memory of how you arrived. E
 | Brass Combination Lock | ARCHIVIST-09 Interrogation |
 | :---: | :---: |
 | ![Locked Desk Drawer](docs/media/03-desk-lock.png) | ![ARCHIVIST-09 Terminal](docs/media/04-terminal-ai.png) |
-| *Zoomed 4-digit rotary desk drawer lock (`0417`)* | *Powered cyan CRT console revealing `STILLWATER` at 94% trust* |
+| *Zoomed 4-digit rotary desk drawer lock (`0417`)* | *Amber-phosphor CRT console revealing `STILLWATER` at 94% trust* |
 
 | Case Notes & Inventory | Truth Discovered Ending |
 | :---: | :---: |
 | ![Case Notes & Inventory](docs/media/05-inventory-journal.png) | ![Truth Discovered Ending](docs/media/06-ending-screen.png) |
-| *Expanded Case Notes journal with all 6 clues & collected items* | *Twist ending summary screen with final run stats* |
+| *Expanded aged-paper Case Notes dossier with all 6 clues & items* | *Declassified ending report with final run stats* |
 
 ---
 
 ## Key Features
 
-- **Zero-Scroll Noir Single-Screen Layout:** High-contrast slate/obsidian palette (`#0B0E14` / `#141923`) accented with warm amber desk lighting (`#F59E0B`) and cyan CRT terminal glow (`#38BDF8`).
-- **Interactive Animated 2D Room:** Layered SVG & CSS study with a flickering banker lamp light cone, drifting dust motes, rain-streaked barred observation window, CRT scanlines, and 7 accessible hotspots.
+- **Analog Horror CRT Aesthetic:** Single-screen surveillance-feed layout in dark institutional green-black (`#040605` / `#090E0B`), aged dossier paper (`#C4BBA3`), faded amber phosphor (`#C89B54`), and muted phosphor green (`#78A87E`) with subtle scanlines and grain.
+- **Interactive Animated 2D Room:** Layered SVG & CSS study with a flickering lamp cone, drifting dust motes, rain-streaked barred observation window, CCTV overlay, and 7 accessible hotspots.
 - **Interconnected Puzzle Chain:**
   1. **Observation** — Search the walnut bookshelf for a hidden 10A glass fuse to power the junction box and wake the CRT terminal.
   2. **Deduction** — Combine clues from the stopped brass wall clock and pinboard blueprint to open the 4-digit combination drawer lock.
